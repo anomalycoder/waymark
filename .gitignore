@@ -44,3 +44,8 @@ frontend/.env.local
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Archives & reports
+*.zip
+report.pdf
+
