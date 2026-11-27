@@ -1,0 +1,200 @@
+/* TrekMate Outdoor Adventure Theme */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* =========================================================================
+     TREKMATE OFFICIAL DESIGN PALETTE
+     Pure Clean White (#FFFFFF) · Ink · Alpine Sunlit Grass Neon (#BDEE32) · Stone
+     ========================================================================= */
+  --color-paper: #FFFFFF;         /* Crisp Pure White Background */
+  --color-ink: #202522;           /* Ink · Text */
+  --color-leaf-vivid: #D8F584;     /* Balanced sunlit meadow grass for heading (#D8F584) */
+  --color-leaf-btn: #BDEE32;       /* Sunlit alpine grass neon for button (#BDEE32) */
+  --color-leaf-btn-hover: #ABDE24; /* Button hover */
+  --color-leaf-border: #82CD26;    /* Crisp alpine green border for cards */
+  --color-leaf-soft: #F1FDD0;      /* Pale meadow glow */
+  --color-sun-leaf: var(--color-leaf-btn);
+  --color-sun-hover: var(--color-leaf-btn-hover);
+  --color-soft-sun: #E2F9A0;      /* Meadow grass tint */
+  --color-stone: #E5E7EB;         /* Clean modern light border */
+  --color-warm-border: #EAE6DF;   /* Refined warm stone white border for cards */
+  --color-white: #FFFFFF;         /* White · Cards */
+
+  /* Legacy & Theme Compatibility Mappings */
+  --color-coral: var(--color-sun-leaf);
+  --color-coral-hover: var(--color-sun-hover);
+  --color-soft-coral: var(--color-soft-sun);
+  --color-amber: var(--color-sun-leaf);
+  --color-amber-hover: var(--color-sun-hover);
+  --color-soft-amber: var(--color-soft-sun);
+  --color-forest-sage: var(--color-sun-leaf);
+  --color-forest-hover: var(--color-sun-hover);
+  --color-soft-sage: var(--color-soft-sun);
+  --trek-paper: var(--color-paper);
+  --trek-ink: var(--color-ink);
+  --trek-forest-sage: var(--color-sun-leaf);
+  --trek-soft-sage: var(--color-soft-sun);
+  --trek-stone: var(--color-stone);
+  --trek-white: var(--color-white);
+  --trek-black: #050a06;
+  --trek-dark: #09130d;
+  --trek-cream: #FFFFFF;
+  --trek-lime: var(--color-sun-leaf);
+  --trek-lime-hover: var(--color-sun-hover);
+  --trek-border: var(--color-stone);
+  --font-main: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Typography Utilities */
+.text-sun-leaf {
+  color: var(--color-sun-leaf) !important;
+}
+
+.text-soft-sun {
+  color: var(--color-soft-sun) !important;
+}
+
+.text-coral {
+  color: var(--color-coral) !important;
+}
+
+.text-soft-coral {
+  color: var(--color-soft-coral) !important;
+}
+
+.text-amber {
+  color: var(--color-amber) !important;
+}
+
+.text-soft-amber {
+  color: var(--color-soft-amber) !important;
+}
+
+.text-forest-sage {
+  color: var(--color-forest-sage) !important;
+}
+
+.text-soft-sage {
+  color: var(--color-soft-sage) !important;
+}
+
+.text-ink {
+  color: var(--color-ink) !important;
+}
+
+.text-lime {
+  color: var(--color-forest-sage) !important;
+}
+
+.text-muted-clean {
+  color: rgba(32, 37, 34, 0.65) !important;
+}
+
+/* Clean Modern Rounded Lime Button */
+.btn-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #050d09;
+  background-color: var(--trek-lime);
+  border: none;
+  padding: 0.75rem 1.6rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 15px rgba(163, 230, 53, 0.25);
+}
+
+.btn-hero-cta:hover,
+.btn-hero-cta:focus {
+  background-color: var(--trek-lime-hover);
+  color: #000000;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(163, 230, 53, 0.35);
+}
+
+/* Circular Outlined Social Icon */
+.social-circle-link {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-stone);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-forest-sage);
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.social-circle-link:hover {
+  border-color: var(--color-forest-sage);
+  background-color: var(--color-soft-sage);
+  color: var(--color-ink);
+  transform: scale(1.08);
+}
+
+/* Clean Underline Link */
+.clean-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-forest-sage);
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--color-forest-sage);
+  padding-bottom: 0.25rem;
+  transition: all 0.2s ease;
+}
+
+/* Strictly No Animations across cards, images, and buttons */
+.destination-card,
+.destination-card:hover,
+.review-card,
+.review-card:hover,
+.destination-img-wrapper img,
+.btn-hero-signin,
+.footer-white-card {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Destination Photo Cards (Static - Strictly No Zoom or Animation) */
+.destination-img-wrapper {
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: #0c1810;
+}
+
+.destination-img-wrapper img {
+  transition: none !important;
+  transform: none !important;
+  filter: contrast(1.02) brightness(0.98);
+}
+
+.destination-card:hover .destination-img-wrapper img {
+  transform: none !important;
+}

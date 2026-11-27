@@ -1,0 +1,286 @@
+openapi: 3.0.3
+info:
+  title: TrekMate — Trekking Management Application (TMA) API
+  description: Official RESTful API specification for TrekMate (IIT Madras BS Degree Project)
+  version: 2.0.0
+servers:
+  - url: http://127.0.0.1:5000/api
+    description: Local development backend server
+
+tags:
+  - name: Authentication
+    description: User registration, login, profile check, and session invalidation
+  - name: Treks
+    description: Trek catalog exploration and management
+  - name: Bookings
+    description: Seat reservation, booking vouchers, and cancellations
+  - name: Staff
+    description: Field guide portal, assigned treks, slot editing, and participant manifests
+  - name: Admin
+    description: Platform superuser operations, staff provisioning, reports, and async CSV export
+  - name: System
+    description: Real-time health diagnostic checks
+
+paths:
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a new trekker account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [full_name, email, password, phone]
+              properties:
+                full_name: { type: string, example: "Ananya Tiwari" }
+                email: { type: string, format: email, example: "trekker@trekmate.in" }
+                password: { type: string, format: password, example: "Trekker@123" }
+                phone: { type: string, example: "+91 98765 43210" }
+      responses:
+        '201':
+          description: User registered successfully
+        '400':
+          description: Validation error or duplicate email
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Authenticate user credentials and return session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, example: "admin@trekmate.in" }
+                password: { type: string, example: "Admin@123" }
+      responses:
+        '200':
+          description: Authentication successful
+        '401':
+          description: Invalid email or password
+
+  /auth/me:
+    get:
+      tags: [Authentication]
+      summary: Retrieve authenticated user profile and role privileges
+      responses:
+        '200':
+          description: User profile retrieved
+        '401':
+          description: Unauthorized
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Invalidate active user session token
+      responses:
+        '200':
+          description: Logged out successfully
+
+  /treks:
+    get:
+      tags: [Treks]
+      summary: Fetch active treks with upcoming departure slots (Redis cached)
+      responses:
+        '200':
+          description: List of active trekking expeditions
+    post:
+      tags: [Treks]
+      summary: Create new trek expedition in catalog (Admin only; flushes cache)
+      responses:
+        '201':
+          description: Trek created successfully
+        '403':
+          description: Forbidden - Admin only
+
+  /treks/{id}:
+    get:
+      tags: [Treks]
+      summary: Retrieve trek itinerary, instructions, and slot inventory (Redis cached)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Detailed trek information
+    put:
+      tags: [Treks]
+      summary: Update trek details, difficulty, or status (Admin & assigned Staff)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Trek updated successfully
+    delete:
+      tags: [Treks]
+      summary: Delete or deactivate a trek expedition (Admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Trek deleted successfully
+
+  /bookings:
+    get:
+      tags: [Bookings]
+      summary: View participant reservations across organization (Admin & Staff)
+      responses:
+        '200':
+          description: List of bookings
+    post:
+      tags: [Bookings]
+      summary: Reserve seats on a trek slot with atomic slot decrement (Trekker only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slot_id, num_tickets]
+              properties:
+                slot_id: { type: integer, example: 1 }
+                num_tickets: { type: integer, example: 2 }
+                emergency_contact: { type: string, example: "+91 91234 56789" }
+                special_requests: { type: string, example: "Vegetarian meals" }
+      responses:
+        '201':
+          description: Booking confirmed
+        '400':
+          description: Insufficient slots available
+
+  /bookings/{id}:
+    get:
+      tags: [Bookings]
+      summary: Retrieve booking voucher, passenger details, and emergency contact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Booking details retrieved
+
+  /bookings/{id}/cancel:
+    put:
+      tags: [Bookings]
+      summary: Cancel booking and automatically restore allocated slots
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Booking cancelled and slots restored
+
+  /staff/treks:
+    get:
+      tags: [Staff]
+      summary: View expeditions assigned to logged-in guide (Staff only)
+      responses:
+        '200':
+          description: Assigned treks retrieved
+
+  /staff/participants:
+    get:
+      tags: [Staff]
+      summary: Access participant rosters and emergency contacts (Staff only)
+      responses:
+        '200':
+          description: Passenger manifests retrieved
+
+  /staff/treks/{id}/slots:
+    put:
+      tags: [Staff]
+      summary: Update slot capacity or close registration (Staff & Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Slots updated successfully
+
+  /staff/treks/{id}/status:
+    put:
+      tags: [Staff]
+      summary: Update expedition status to Active, Closed, or Completed (Staff & Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Status updated successfully
+
+  /admin/stats:
+    get:
+      tags: [Admin]
+      summary: Aggregate system analytics (treks, users, staff, bookings, revenue) (Admin only)
+      responses:
+        '200':
+          description: Analytics summary
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List registered users with status toggle and blacklist control (Admin only)
+      responses:
+        '200':
+          description: User directory list
+
+  /admin/staff:
+    post:
+      tags: [Admin]
+      summary: Provision a new trekking staff guide account (Admin only)
+      responses:
+        '201':
+          description: Staff account created
+
+  /admin/assign-staff:
+    post:
+      tags: [Admin]
+      summary: Assign staff guide to an expedition (Admin only)
+      responses:
+        '200':
+          description: Staff assigned to trek
+
+  /admin/reports/monthly:
+    get:
+      tags: [Admin]
+      summary: Generate and view monthly operational activity report (Admin only)
+      responses:
+        '200':
+          description: Monthly activity report HTML and summary
+
+  /admin/export-csv:
+    post:
+      tags: [Admin]
+      summary: Dispatch async background job to export bookings to CSV (Admin only)
+      responses:
+        '202':
+          description: Export task queued asynchronously
+
+  /health:
+    get:
+      tags: [System]
+      summary: Diagnostic health check for Flask API, SQLite database, and Redis cache
+      responses:
+        '200':
+          description: System healthy
