@@ -70,8 +70,8 @@ def create_app(config_class=Config, config_overrides=None):
         logger.info("SQLite database schema verified / created automatically.")
         seed_database()
 
-    # Start background job scheduler (avoid duplicate thread during Werkzeug reloader or testing)
-    if not app.config.get('TESTING', False):
+    # Start background job scheduler (avoid duplicate thread during Werkzeug reloader, testing, or serverless Vercel)
+    if not app.config.get('TESTING', False) and not os.getenv('VERCEL'):
         if not app.debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':
             start_background_jobs(app)
 

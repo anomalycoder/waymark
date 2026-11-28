@@ -2,6 +2,7 @@ import json
 import time
 import logging
 import socket
+import os
 from flask_sqlalchemy import SQLAlchemy
 import redis
 
@@ -28,17 +29,17 @@ class SimpleRedisCache:
 
     def init_app(self, app):
         """Initialize Redis connection using Flask app configuration."""
-        if not app.config.get('REDIS_ENABLED', True):
-            logger.info("Redis caching is disabled in configuration. Using in-memory fallback cache.")
+        if os.getenv('VERCEL') or not app.config.get('REDIS_ENABLED', True):
+            logger.info("Serverless environment or Redis disabled. Using in-memory fallback cache.")
             return
 
         host = app.config.get('REDIS_HOST', '127.0.0.1')
         port = int(app.config.get('REDIS_PORT', 6379))
         db_num = int(app.config.get('REDIS_DB', 0))
 
-        # Check if Redis server is already listening on host:port
+        # Check if Redis server is already listening on host:port (skip spawning on serverless Vercel)
         server_listening = self._is_port_listening(host, port)
-        if not server_listening:
+        if not server_listening and not os.getenv('VERCEL'):
             try:
                 from redis_service import RedisServer
                 self._server = RedisServer(host=host, port=port)

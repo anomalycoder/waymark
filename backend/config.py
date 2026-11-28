@@ -11,8 +11,11 @@ class Config:
     """Base application configuration."""
     SECRET_KEY = os.getenv('SECRET_KEY', 'trekmate-dev-secret-key-mad2-2026')
 
-    # SQLite Database Configuration (programmatic, stored directly in backend folder)
-    _db_path = os.path.join(BASE_DIR, 'trekmate.db').replace('\\', '/')
+    # SQLite Database Configuration (programmatic, stored directly in backend folder or /tmp on Vercel)
+    if os.getenv('VERCEL'):
+        _db_path = '/tmp/trekmate.db'
+    else:
+        _db_path = os.path.join(BASE_DIR, 'trekmate.db').replace('\\', '/')
     SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL') or f"sqlite:///{_db_path}"
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 

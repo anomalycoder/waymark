@@ -49,3 +49,9 @@ Desktop.ini
 *.zip
 report.pdf
 
+# Vercel
+.vercel
+
+
+
+.vercel
